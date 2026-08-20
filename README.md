@@ -2,6 +2,30 @@
 
 MicroPython experiments for an ESP32 (`micropython-v1.28.0-esp32-ESP32_GENERIC`).
 
+## Getting the code onto the board
+
+The board needs MicroPython on it before any of this project will run. Two ways
+to get it there:
+
+- **Flash the firmware directly.** Grab the
+  `micropython-v1.28.0-esp32-ESP32_GENERIC` build and write it to the ESP32 with
+  `esptool`, so MicroPython is what the board boots.
+- **Flash the `.bin` through the bmorcelli launcher.** If the board is already
+  running the launcher, MicroPython can be installed as a `.bin` payload and
+  started from the launcher menu instead of replacing it.
+
+Either way the end state is the same: a board sitting at a MicroPython REPL over
+serial.
+
+Only once that is true does `deploy.py` become useful — it does not flash
+anything. It sends this project's own files from `src/` to the MicroPython
+filesystem over the serial port (`main.py` to the root, everything else to
+`/lib`):
+
+```sh
+uv run deploy.py
+```
+
 ## Type stubs
 
 `typings/` holds editor-only MicroPython stubs and is git-ignored. Recreate it with:
