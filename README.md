@@ -26,6 +26,9 @@ filesystem over the serial port (`main.py` to the root, everything else to
 uv run deploy.py
 ```
 
+It hard resets the board when it is done, so the code you just copied is what
+runs. Pass `--no-reset` to keep whatever is running alive.
+
 ## Type stubs
 
 `typings/` holds editor-only MicroPython stubs and is git-ignored. Recreate it with:

@@ -13,6 +13,10 @@ fiddling with it.
 Run it with the board plugged in and nothing else talking to the serial port:
 
     uv run deploy.py
+
+The board is hard reset at the end, because copying files does not disturb the
+program already running: without the reset the old code keeps going and the
+deploy appears to have done nothing. Pass --no-reset to leave it alone.
 """
 
 import subprocess
@@ -218,6 +222,37 @@ def refuse_if_shadowed(targets: list) -> None:
 
 
 # --------------------------------------------------------------------------
+# Starting the new code
+# --------------------------------------------------------------------------
+# Copying files does not disturb what the board is running. mpremote gets its
+# work done by interrupting into the raw REPL, and the program that was
+# running is left stopped where it stood, with its pins configured, its
+# interrupt handlers attached and its old code still in memory. Nothing there
+# is the code we just copied. Without the reset below a deploy looks like it
+# worked and changes nothing, which is the same shape of afternoon as the
+# shadowed-import check above exists to prevent.
+#
+# A hard reset rather than the soft one. A soft reset re-runs main.py but
+# leaves the peripherals exactly as the old program left them: the keyboard
+# chip still holding its alert wire down, an I2C transaction half finished, the
+# display's pins still driven. Those are the states that produce a board which
+# works from a cold boot and not after a deploy, which is a miserable thing to
+# chase. Starting from power-on state every time costs a second and rules it
+# out.
+
+def restart_board() -> None:
+    """Hard reset the board, so it boots into what we just copied.
+
+    Failure is shrugged off rather than stopping the deploy. The board is gone
+    the instant it takes the command, so mpremote quite often reports the
+    disconnection it caused itself, and treating that as a broken deploy would
+    be wrong. The files are already there by this point either way.
+    """
+    print("resetting the board")
+    run_quietly('reset')
+
+
+# --------------------------------------------------------------------------
 # Doing it
 # --------------------------------------------------------------------------
 
@@ -247,6 +282,11 @@ def main() -> None:
     run(*chained[:-1])  # a trailing `+` would leave mpremote waiting for more
 
     print("copied {} file{}".format(len(copies), '' if len(copies) == 1 else 's'))
+
+    if '--no-reset' in sys.argv:
+        print("board left as it is; reset it yourself to run the new code")
+    else:
+        restart_board()
 
 
 if __name__ == "__main__":
