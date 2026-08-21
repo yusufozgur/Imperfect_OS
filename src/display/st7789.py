@@ -48,23 +48,23 @@ _MADCTL_BGR = const(0x08)
 # Values are the st7789py_mpy defaults, which is what this panel was
 # verified working with.
 _INIT_CMDS = (
-    (b"\x11", None, 120),                    # SLPOUT, exit sleep
-    (b"\x13", None, 0),                      # NORON, normal display mode
-    (b"\xb6", b"\x0a\x82", 0),               # display function control
-    (b"\x3a", b"\x55", 10),                  # COLMOD, 16bpp RGB565
-    (b"\xb2", b"\x0c\x0c\x00\x33\x33", 0),   # porch control
-    (b"\xb7", b"\x35", 0),                   # gate control
-    (b"\xbb", b"\x28", 0),                   # VCOMS
-    (b"\xc0", b"\x0c", 0),                   # power control 1
-    (b"\xc2", b"\x01\xff", 0),               # power control 2
-    (b"\xc3", b"\x10", 0),                   # power control 3
-    (b"\xc4", b"\x20", 0),                   # power control 4
-    (b"\xc6", b"\x0f", 0),                   # VCOM control 1
-    (b"\xd0", b"\xa4\xa1", 0),               # power control A
+    (b"\x11", None, 120),  # SLPOUT, exit sleep
+    (b"\x13", None, 0),  # NORON, normal display mode
+    (b"\xb6", b"\x0a\x82", 0),  # display function control
+    (b"\x3a", b"\x55", 10),  # COLMOD, 16bpp RGB565
+    (b"\xb2", b"\x0c\x0c\x00\x33\x33", 0),  # porch control
+    (b"\xb7", b"\x35", 0),  # gate control
+    (b"\xbb", b"\x28", 0),  # VCOMS
+    (b"\xc0", b"\x0c", 0),  # power control 1
+    (b"\xc2", b"\x01\xff", 0),  # power control 2
+    (b"\xc3", b"\x10", 0),  # power control 3
+    (b"\xc4", b"\x20", 0),  # power control 4
+    (b"\xc6", b"\x0f", 0),  # VCOM control 1
+    (b"\xd0", b"\xa4\xa1", 0),  # power control A
     (b"\xe0", b"\xd0\x00\x02\x07\x0a\x28\x32\x44\x42\x06\x0e\x12\x14\x17", 0),
     (b"\xe1", b"\xd0\x00\x02\x07\x0a\x28\x31\x54\x47\x0e\x1c\x17\x1b\x1e", 0),
-    (b"\x21", None, 0),                     # INVON, this panel is IPS
-    (b"\x29", None, 120),                   # DISPON
+    (b"\x21", None, 0),  # INVON, this panel is IPS
+    (b"\x29", None, 120),  # DISPON
 )
 
 
@@ -520,82 +520,3 @@ class ST7789:
                     mv[start : start + n] = row[:n]
         finally:
             f.close()
-
-
-# ----------------------------------------------------------------------
-# Wiring
-# ----------------------------------------------------------------------
-# Everything below is about one board rather than about the chip. The
-# class above works with any ST7789 on any pins; `cardputer()` is the one
-# set of numbers this project runs on, kept here so there is a single
-# file to copy when the driver moves to another project.
-#
-# M5Stack Cardputer-Adv: a 240x135 ST7789V2 mounted landscape. The panel
-# sits in the middle of the controller's 240x320 memory, which is what
-# XSTART/YSTART correct for. If the image is off by a few pixels, or a
-# strip of the far edge has wrapped around to the near one, these two
-# numbers are what to nudge.
-
-WIDTH: int = 240
-HEIGHT: int = 135
-
-PIN_SCK: int = 36  # SPI clock
-PIN_MOSI: int = 35  # SPI data, board to panel; the panel never answers
-PIN_DC: int = 34  # data/command select
-PIN_CS: int = 37  # chip select
-PIN_RST: int = 33  # panel reset; active low
-PIN_BL: int = 38  # backlight; high is on. None if yours is tied on.
-
-# 40MHz is a full frame in about 13ms and is what every Cardputer panel
-# manages. Faster works on some boards and produces sparkling pixels on
-# others, so it is not the default.
-BAUDRATE: int = 40_000_000
-
-# The offsets into the controller's memory for this panel in landscape.
-XSTART: int = 40
-YSTART: int = 53
-
-
-def cardputer(baudrate: int = BAUDRATE, backlight: bool = True) -> ST7789:
-    """Build and initialize the Cardputer-Adv's panel, ready to draw on.
-
-    The one call an application should need. It sets up the SPI bus,
-    allocates the framebuffer, sends the init sequence, and leaves the
-    screen black with the backlight on.
-
-    Args:
-        baudrate: SPI clock in Hz. Lower it if the image shows stray
-            pixels.
-        backlight: Drive PIN_BL high. Pass False to bring the panel up
-            dark and turn it on yourself later.
-
-    Returns:
-        An initialized `ST7789`. Draw on its `fb`, then call `show()`.
-    """
-    from machine import Pin, SPI
-
-    if backlight:
-        Pin(PIN_BL, Pin.OUT).on()
-
-    # SPI mode 0 (polarity=0, phase=0), which is what M5GFX configures for
-    # this panel. Mode 2 clocks the data out on the wrong edge and the
-    # display simply ignores everything.
-    spi = SPI(
-        1, baudrate=baudrate, polarity=0, phase=0, sck=Pin(PIN_SCK), mosi=Pin(PIN_MOSI)
-    )
-
-    display = ST7789(
-        spi,
-        WIDTH,
-        HEIGHT,
-        reset=Pin(PIN_RST, Pin.OUT),
-        dc=Pin(PIN_DC, Pin.OUT),
-        cs=Pin(PIN_CS, Pin.OUT),
-    )
-
-    # `inversion` is on because this is an IPS panel: without it every
-    # color comes out as its opposite.
-    display.init(
-        landscape=True, mirror_x=True, is_bgr=True, inversion=True, xstart=XSTART, ystart=YSTART
-    )
-    return display

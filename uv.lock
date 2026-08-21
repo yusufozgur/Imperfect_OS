@@ -13,6 +13,9 @@ dependencies = [
 [package.metadata]
 requires-dist = [{ name = "mpremote", specifier = ">=1.28.0" }]
 
+[package.metadata.requires-dev]
+dev = []
+
 [[package]]
 name = "mpremote"
 version = "1.28.0"
