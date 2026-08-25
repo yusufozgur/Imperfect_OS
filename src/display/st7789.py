@@ -396,9 +396,7 @@ class ST7789:
     # Text
     # ------------------------------------------------------------------
 
-    def text(
-        self, x: int, y: int, txt: str, fgcolor: int, bgcolor: int | None = None
-    ) -> None:
+    def text(self, x: int, y: int, txt: str, fgcolor: int, bgcolor: int | None) -> None:
         """Draw 8x8 text using framebuf's built-in font.
 
         Nothing reaches the display until you call `show()`.

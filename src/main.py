@@ -12,11 +12,14 @@ async def main():
         PIN_INT=11,
     )
     display = cardputer_adv_display()
-    white = display.color(230, 230, 230)
+    WHITE = display.color(230, 230, 230)
+    BLACK = display.color(0, 0, 0)
     while True:
         pressed, keyid = await keyboard.wait_keyevent()
         print(f"{pressed=} {keyid=}")
-        display.text(0, 0, f"Key event: {pressed=} {keyid=}", white)
+        display.text(0, 0, f"Key event:", WHITE, BLACK)
+        display.text(0, 8, f"{pressed=}", WHITE, BLACK)
+        display.text(0, 16, f"{keyid=}", WHITE, BLACK)
         display.show()
 
 
