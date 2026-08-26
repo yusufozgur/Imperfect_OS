@@ -1,5 +1,8 @@
 from ucollections import OrderedDict
 
+from keyboard.decoder import Decoder, MOMENTARY, STICKY, TOGGLED
+from keyboard.tca8418 import Keyboard
+
 # -------------------------------------------------------- #
 #                Cardputer adv specific data               #
 # -------------------------------------------------------- #
@@ -19,9 +22,6 @@ CAPS = "caps"
 OPT = "opt"
 ALT = "alt"
 
-MOMENTARY = "momentary"
-STICKY = "sticky"
-TOGGLED = "toggled"
 
 MODIFIER_KEYS = OrderedDict(
     (
@@ -100,7 +100,7 @@ DEFAULT_KEYMAP: dict[int, dict[frozenset, str]] = {
 # -------------------------------------------------------- #
 
 
-def get_keyboard():
+def get_keyboard() -> Keyboard:
     """
     Constructs a keyboard class specific to the hardware(tca8418) and wiring of
     the keyboard found in cardputer adv.
@@ -110,17 +110,16 @@ def get_keyboard():
     Recommended to construct it once in main.py of micropython and pass it down
     the stack where needed.
     """
+    keyboard = Keyboard(
+        I2C_ADDRESS=0x34,
+        PIN_SDA=8,
+        PIN_SCL=9,
+        I2C_FREQ=400_000,
+        PIN_INT=11,
+    )
+    return keyboard
 
-    # it might be more idiomatic to define default keymap as an uppercase module
-    # variable at the top, but if I do that it will be kept in memory the whole
-    # lifetime of the device, even if another keymap is set for the keyboard. So
-    # I define it in here as a local variable, so if user changes
 
-    # How to handle different apps different keymaps
-    # best seems like module variable keymap
-    # and decoder as an argument or attr
-    # so decoder can be changed if needed
-    #
-    # orr, set keymap can return a different self copy
-    # idkkk?
-    # orrr the user can handle their own decoding??
+def get_decoder() -> Decoder:
+    decoder = Decoder(keymap=DEFAULT_KEYMAP, modifier_keys=MODIFIER_KEYS)
+    return decoder

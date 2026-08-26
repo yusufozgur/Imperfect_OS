@@ -37,7 +37,7 @@ REG_KEY_EVENT_A: int = 0x04
 # ------------------------- Code ------------------------- #
 
 
-class Keypad:
+class Keyboard:
     def __init__(
         self,
         I2C_ADDRESS: int,
