@@ -75,20 +75,3 @@ Drop into the board's REPL with:
 ```sh
 uv run mpremote repl
 ```
-
-## What is on the board
-
-- `src/keyboard/` — the TCA8418 keyboard, wires up to characters.
-- `src/display/` — the 240x135 ST7789 panel. `st7789.py` is deliberately one
-  file: it is a fork of
-  [antirez/ST77xx-pure-MP](https://github.com/antirez/ST77xx-pure-MP) (MIT),
-  reduced to a framebuffer-only driver, with the Cardputer's pins at the
-  bottom.
-- `src/showcase.py` — both at once: type, and it appears on the panel. This is
-  what `main.py` starts.
-
-Each package also has a `usage.py` that exercises it alone:
-
-```sh
-uv run mpremote connect auto run src/display/usage.py
-```
